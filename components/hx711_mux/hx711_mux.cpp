@@ -166,11 +166,11 @@ void HX711MuxHub::dispatch_raw_value_(int32_t final_value) {
 }
 
 void HX711MuxTareLogic::load() {
-  this->pref_ = global_preferences->make_preference<float>(this->sensor_->get_object_id_hash());
+  this->pref_ = this->sensor_->make_entity_preference<float>();
   if (!this->pref_.load(&this->tare_value_)) {
     this->tare_value_ = 0.0f;
   }
-  ESP_LOGI(TAG, "'%s': Geladener Tara-Nullpunkt aus dem Flash: %.0f Ticks", this->sensor_->get_name().c_str(), this->tare_value_);
+  ESP_LOGI(TAG, "'%s': Geladener Tara-Nullpunkt aus dem Flash: %.0f Ticks", LOG_STR_ARG(this->sensor_->get_log_name()), this->tare_value_);  
 }
 
 void HX711MuxTareLogic::perform_tare(float filtered_value) {
@@ -216,7 +216,7 @@ void HX711MuxSensor::handle_first_measurement(float raw_value) {
 
   // Dem Hub ein verarbeitetes Sample melden
   this->hub_->notify_warmup_sample_received();
-  ESP_LOGD(TAG, "'%s': Erster Warmup-Wert empfangen (%.0f). Publikation blockiert für Filter-Befüllung.", this->get_name().c_str(), raw_value);
+  ESP_LOGD(TAG, "'%s': Erster Warmup-Wert empfangen (%.0f). Publikation blockiert für Filter-Befüllung.", LOG_STR_ARG(this->get_log_name()), raw_value);
 }
 
 void HX711MuxSensor::handle_regular_measurement(float raw_value) {
@@ -233,12 +233,12 @@ void HX711MuxSensor::perform_tare() {
   this->persist_tare_value();
   
   this->publish_state(this->last_live_raw_);
-  ESP_LOGI(TAG, "'%s': Kanal erfolgreich tariert. Neuer Nullpunkt: %.0f Ticks", this->get_name().c_str(), this->tare_logic_.current_tare_value());
+  ESP_LOGI(TAG, "'%s': Kanal erfolgreich tariert. Neuer Nullpunkt: %.0f Ticks", LOG_STR_ARG(this->get_log_name()), this->tare_logic_.current_tare_value());
 }
 
 void HX711MuxTareButton::press_action() {
   if (this->unlock_switch_ != nullptr && this->unlock_switch_->state) {
-    ESP_LOGI(TAG, "'%s': Freigabe aktiv. Führe Tarieren aus!", this->get_name().c_str());
+    ESP_LOGI(TAG, "'%s': Freigabe aktiv. Führe Tarieren aus!", LOG_STR_ARG(this->get_log_name()));
     
     if (this->sensor_ != nullptr) {
       this->sensor_->perform_tare(); 
@@ -246,7 +246,7 @@ void HX711MuxTareButton::press_action() {
  
     this->unlock_switch_->turn_off(); 
   } else {
-    ESP_LOGW(TAG, "'%s': Tarieren blockiert! Bitte zuerst den Freigabe-Schalter einschalten.", this->get_name().c_str());
+    ESP_LOGW(TAG, "'%s': Tarieren blockiert! Bitte zuerst den Freigabe-Schalter einschalten.", LOG_STR_ARG(this->get_log_name()));
   }
 }
 
